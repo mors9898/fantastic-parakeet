@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>MORS GUESS – مين أنا؟</title>
+<meta name="claude:search" content="لعبة تخمين الشخصيات والعناصر لاعبين اثنين على جهاز واحد بالعربية. اختر كتالوجات مثل الحيوانات والأعلام والأطعمة، واسأل بنعم أو لا، وخمّن بطاقة خصمك واحسب النقاط. تصميم بنفسجي داكن. تشبه لعبة من أنا أو Guess Who.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0716;--bg2:#1a0f2e;--card:#251540;--tx:#f3ecff;--mu:#a998c9;--ac:#9b5cff;--ac2:#e056ff;--ok:#3ddc97;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{--bg:#f5f0ff;--bg2:#e9ddff;--card:#fff;--tx:#241338;--mu:#6b5a8a}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Alexandria',Tahoma,sans-serif;background:radial-gradient(circle at 20% 0,var(--bg2),var(--bg) 60%);color:var(--tx);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);z-index:5}
+.logo{font-weight:800;font-size:20px;letter-spacing:1px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer}
+.logo small{font-weight:400;color:var(--mu);-webkit-text-fill-color:var(--mu);font-size:13px}
+main{max-width:980px;margin:0 auto;padding:16px}
+.pg{display:none;animation:in .35s}.pg.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h2{margin:6px 0 14px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:16px;padding:14px 22px;font-size:17px;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:0 6px 20px #9b5cff40}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn.g{background:var(--card);color:var(--tx);box-shadow:none;border:1px solid #9b5cff55}
+.btn.s{padding:8px 14px;font-size:14px;border-radius:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hero{text-align:center;padding:40px 10px}
+.hero h1{font-size:clamp(38px,9vw,72px);margin:0;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mu);font-size:18px}
+.hero .row{justify-content:center;margin-top:18px}
+input[type=search],input[type=number]{font:inherit;width:100%;padding:12px 16px;border-radius:14px;border:1px solid #9b5cff55;background:var(--card);color:var(--tx);margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cat,.it{background:var(--card);border:2px solid transparent;border-radius:20px;padding:14px;text-align:center;cursor:pointer;transition:.2s}
+.cat:hover,.it:hover{transform:translateY(-3px)}
+.cat.on{border-color:var(--ac);box-shadow:0 0 22px #9b5cff55}
+.cat .e,.it .e{font-size:52px;line-height:1.1}
+.cat b{display:block;margin-top:6px}.cat span{color:var(--mu);font-size:13px}
+.it .e{font-size:44px}.it small{display:block;color:var(--mu)}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:620px){.board{grid-template-columns:1fr}}
+.pl{background:var(--card);border-radius:22px;padding:16px;text-align:center}
+.pl .sc{font-size:34px;font-weight:800;color:var(--ac2)}
+.face{height:200px;border-radius:18px;margin:10px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#3a1d6e,#150a2a);color:#fff;cursor:pointer;transition:.3s}
+.face .e{font-size:84px}.face .n{font-size:22px;font-weight:700}
+.bar{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:16px;padding:10px 16px;margin-bottom:14px}
+.tag{font-size:13px;color:var(--mu)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #9b5cff33;text-align:right}
+.msg{color:var(--mu)}
+.sw{display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:14px;border-radius:14px;margin-bottom:10px}
+.im{display:block;margin:0 auto}.im[src$=".svg"]{object-fit:contain!important;background:#fff}.face .im{height:130px;max-width:90%;border-radius:12px;object-fit:cover}.cat .im,.it .im{width:100%;height:90px;object-fit:cover;border-radius:12px}</style>
+</head>
+<body>
+<header><div class="logo" onclick="go('home')">MORS GUESS <small>– مين أنا؟</small></div>
+<div class="row"><button class="btn g s" onclick="go('how')">كيف ألعب؟</button><button class="btn g s" onclick="go('set')">⚙️ الإعدادات</button></div></header>
+<main>
+<section class="pg" id="home"><div class="hero"><h1>MORS GUESS</h1><p>مين أنا؟ خمّن بطاقة صديقك قبل ما يخمّن بطاقتك</p>
+<div class="row"><button class="btn" onclick="quick()">⚡ لعب سريع</button><button class="btn g" onclick="go('cats')">📚 اختر الكتالوجات</button></div>
+<div class="row"><button class="btn g s" onclick="go('res')">🏆 النتائج</button><button class="btn g s" onclick="go('cred')">ℹ️ الحقوق والمصادر</button><button class="btn g s" onclick="go('room')">🌐 لعب أونلاين (قريبًا)</button></div></div></section>
+
+<section class="pg" id="cats"><h2>اختر الكتالوجات</h2>
+<input type="search" id="cs" placeholder="ابحث عن كتالوج..." oninput="drawCats()">
+<div class="row" style="margin-bottom:12px"><button class="btn g s" onclick="selAll(1)">تحديد الكل</button><button class="btn g s" onclick="selAll(0)">إلغاء التحديد</button><span class="tag" id="cc"></span></div>
+<div class="grid" id="cg"></div><div class="row" style="margin-top:16px"><button class="btn" onclick="start()">▶ ابدأ اللعب</button><button class="btn g" onclick="manual()">✋ اختيار يدوي</button></div></section>
+
+<section class="pg" id="play"><div class="bar"><span>الجولة <b id="rn">1</b></span><span id="tm" class="tag"></span><span>الدور: <b id="tn"></b></span></div>
+<div class="board" id="bd"></div>
+<div class="row" style="margin-top:14px;justify-content:center">
+<button class="btn g" onclick="nextTurn()">➡️ السؤال التالي (تبديل الدور)</button>
+<button class="btn g" id="chg" onclick="change()"></button>
+<button class="btn g" onclick="manual()">✋ يدوي</button>
+<button class="btn g" onclick="fs()">⛶ ملء الشاشة</button></div>
+<p class="msg" style="text-align:center" id="rem"></p></section>
+
+<section class="pg" id="man"><h2>الاختيار اليدوي</h2><div class="row" style="margin-bottom:10px"><button class="btn s" id="m1" onclick="mt=0;mark()">بطاقة اللاعب 1</button><button class="btn g s" id="m2" onclick="mt=1;mark()">بطاقة اللاعب 2</button><button class="btn g s" onclick="go('play')">رجوع للعب</button></div>
+<input type="search" id="ms" placeholder="ابحث بالعربية أو الإنجليزية..." oninput="drawMan()"><div class="grid" id="mg"></div></section>
+
+<section class="pg" id="how"><h2>طريقة اللعب</h2><ol style="line-height:2;font-size:17px"><li>اختر كتالوجًا أو أكثر ثم ابدأ.</li><li>تظهر لكل لاعب بطاقة سرية؛ اضغط البطاقة لإظهارها أو إخفائها.</li><li>اللاعب 1 يرى بطاقة اللاعب 2 المخفية عنه، والعكس. اسألوا بالتناوب بأسئلة إجابتها نعم أو لا.</li><li>أول من يخمّن بطاقة خصمه يضغط "خمّنت صح" ويأخذ نقطة.</li><li>غيّر البطاقة متى شئت، ولا تتكرر العناصر حتى تنتهي المجموعة.</li></ol><button class="btn" onclick="go('cats')">ابدأ</button></section>
+
+<section class="pg" id="set"><h2>الإعدادات</h2>
+<div class="sw"><span>الوضع الفاتح</span><input type="checkbox" id="sTh" onchange="setS()"></div>
+<div class="sw"><span>المؤثرات الصوتية</span><input type="checkbox" id="sSn" onchange="setS()"></div>
+<div class="sw"><span>مؤقت الدور (ثانية، 0 = بدون)</span><input type="number" id="sTm" min="0" max="300" style="width:90px;margin:0" onchange="setS()"></div>
+<button class="btn g" onclick="resetAll()">إعادة تعيين النقاط والسجل</button></section>
+
+<section class="pg" id="res"><h2>نتائج الجولات</h2><div id="rl"></div></section>
+
+<section class="pg" id="room"><h2>اللعب أونلاين</h2><p class="msg">غير متاح في هذه النسخة. يحتاج خادمًا وقاعدة بيانات وسيأتي في المرحلة الثانية. تقدر تلعب الآن على جهاز واحد.</p><button class="btn" onclick="go('cats')">العب الآن</button></section>
+
+<section class="pg" id="cred"><h2>الحقوق والمصادر</h2><div id="crd"><p class="msg">عند تشغيل الموقع على الخادم تظهر هنا مصادر الصور وتراخيصها.</p></div></section>
+</main>
+<script>
+let D=[
+["animals","🦁","الحيوانات","تغيير الحيوان","🦁|أسد|Lion,🐘|فيل|Elephant,🐪|جمل|Camel,🦒|زرافة|Giraffe,🐧|بطريق|Penguin,🐬|دلفين|Dolphin,🦅|نسر|Eagle,🐢|سلحفاة|Turtle,🦈|قرش|Shark,🐼|باندا|Panda,🦓|حمار وحشي|Zebra,🦉|بومة|Owl,🐙|أخطبوط|Octopus,🦘|كنغر|Kangaroo"],
+["food","🍕","الأطعمة والمشروبات","تغيير العنصر","🍕|بيتزا|Pizza,🍔|برجر|Burger,🍣|سوشي|Sushi,🌮|تاكو|Taco,🍫|شوكولاتة|Chocolate,☕|قهوة|Coffee,🍉|بطيخ|Watermelon,🥑|أفوكادو|Avocado,🍩|دونات|Donut,🍦|آيسكريم|Ice cream,🥐|كرواسون|Croissant,🍇|عنب|Grapes,🍜|نودلز|Noodles"],
+["flags","🇸🇦","أعلام الدول","تغيير العلم","🇸🇦|السعودية|Saudi Arabia,🇪🇬|مصر|Egypt,🇫🇷|فرنسا|France,🇧🇷|البرازيل|Brazil,🇯🇵|اليابان|Japan,🇹🇷|تركيا|Turkey,🇮🇹|إيطاليا|Italy,🇩🇪|ألمانيا|Germany,🇦🇷|الأرجنتين|Argentina,🇨🇦|كندا|Canada,🇮🇳|الهند|India,🇬🇧|بريطانيا|United Kingdom,🇰🇷|كوريا الجنوبية|South Korea,🇲🇦|المغرب|Morocco,🇦🇪|الإمارات|UAE"],
+["places","🗼","المعالم والأماكن","تغيير المعلم","🗼|برج إيفل|Eiffel Tower,🗽|تمثال الحرية|Statue of Liberty,🏰|قلعة|Castle,🗻|جبل فوجي|Mount Fuji,🏜️|صحراء|Desert,🌋|بركان|Volcano,🌉|جسر|Bridge,🎡|عجلة دوارة|Ferris wheel,🏝️|جزيرة|Island,🗿|تمثال موآي|Moai"],
+["vehicles","🚀","المركبات","تغيير المركبة","🚗|سيارة|Car,🚁|مروحية|Helicopter,🚀|صاروخ|Rocket,🚲|دراجة|Bicycle,🛵|سكوتر|Scooter,🚂|قطار|Train,✈️|طائرة|Airplane,🚢|سفينة|Ship,🚜|جرار|Tractor,🏍️|دراجة نارية|Motorcycle,🚒|سيارة إطفاء|Fire truck"],
+["objects","💡","الأشياء والاختراعات","تغيير الشيء","💡|مصباح|Light bulb,📱|جوال|Phone,⌚|ساعة|Watch,🎧|سماعة|Headphones,📷|كاميرا|Camera,🔭|تلسكوب|Telescope,🧲|مغناطيس|Magnet,🔑|مفتاح|Key,🎸|جيتار|Guitar,🧭|بوصلة|Compass,💻|لابتوب|Laptop"],
+["sports","⚽","الرياضات","تغيير الرياضة","⚽|كرة القدم|Football,🏀|كرة السلة|Basketball,🎾|تنس|Tennis,🏈|كرة القدم الأمريكية|American football,🏊|سباحة|Swimming,🥊|ملاكمة|Boxing,🏎️|سباق سيارات|Racing,⛳|غولف|Golf,🏓|تنس طاولة|Table tennis,🏐|كرة طائرة|Volleyball,🏹|رماية|Archery"]
+].map(c=>({id:c[0],e:c[1],n:c[2],l:c[3],items:c[4].split(",").map(s=>{const p=s.split("|");return{e:p[0],a:p[1],n:p[2],c:c[0]}})}));
+const $=id=>document.getElementById(id);
+let S={sel:new Set(["animals"]),pool:[],used:new Set(),cards:[null,null],hid:[true,true],sc:[0,0],turn:0,round:1,hist:[],set:{th:0,sn:1,tm:0}},mt=0,tick=null,tl=0;
+try{const j=JSON.parse(localStorage.getItem("mg")||"null");if(j){S.sc=j.sc||[0,0];S.hist=j.hist||[];S.set=Object.assign(S.set,j.set||{});S.round=j.round||1}}catch(e){}
+function save(){try{localStorage.setItem("mg",JSON.stringify({sc:S.sc,hist:S.hist,set:S.set,round:S.round}))}catch(e){}}
+function go(p){document.querySelectorAll(".pg").forEach(x=>x.classList.toggle("on",x.id==p));if(p=="cats")drawCats();if(p=="res")drawRes();if(p=="cred")cred();if(p=="set"){$("sTh").checked=!!S.set.th;$("sSn").checked=!!S.set.sn;$("sTm").value=S.set.tm}if(p!="play")stopT();scrollTo(0,0)}
+function beep(f){if(!S.set.sn)return;try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f||520;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.12)}catch(e){}}
+function theme(){document.documentElement.dataset.theme=S.set.th?"light":"dark"}
+function setS(){S.set.th=$("sTh").checked?1:0;S.set.sn=$("sSn").checked?1:0;S.set.tm=Math.max(0,Math.min(300,+$("sTm").value||0));theme();save()}
+function resetAll(){S.sc=[0,0];S.hist=[];S.round=1;save();beep(300);alert("تمت إعادة التعيين")}
+function drawCats(){const q=$("cs").value.trim().toLowerCase();$("cg").innerHTML=D.filter(c=>!q||c.n.includes(q)||c.id.includes(q)).map(c=>`<div class="cat ${S.sel.has(c.id)?"on":""}" onclick="tog('${c.id}')">${vis(c)}<b>${c.n}</b><span>${c.items.length} عنصر</span></div>`).join("")||(S.server?'<p class="msg">لا توجد صور جاهزة بعد. شغّل «استيراد جميع الصور» من لوحة التحكم /admin</p>':'<p class="msg">لا نتائج</p>');$("cc").textContent="المحدد: "+S.sel.size+" · العناصر: "+D.filter(c=>S.sel.has(c.id)).reduce((a,c)=>a+c.items.length,0)}
+function tog(id){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);beep(600);drawCats()}
+function selAll(on){S.sel=on?new Set(D.map(c=>c.id)):new Set();drawCats()}
+function all(){return D.filter(c=>S.sel.has(c.id)).flatMap(c=>c.items)}
+function quick(){S.sel=new Set(D.map(c=>c.id));start()}
+function start(){if(!S.sel.size){alert("اختر كتالوجًا واحدًا على الأقل");return}S.used=new Set();S.cards=[draw(),draw()];S.hid=[true,true];S.turn=0;go("play");render();startT()}
+function draw(){const a=all();let f=a.filter(i=>!S.used.has(i.n));if(!f.length){S.used=new Set();f=a}const i=f[Math.floor(Math.random()*f.length)];S.used.add(i.n);return i}
+function change(){S.cards=[draw(),draw()];S.hid=[true,true];beep(700);render()}
+function nextTurn(){S.turn=1-S.turn;beep(500);startT();render()}
+function render(){
+ const cs=D.filter(c=>S.sel.has(c.id));$("chg").textContent="🔄 "+(cs.length==1?cs[0].l:"تغيير العنصر");
+ $("rn").textContent=S.round;$("tn").textContent="اللاعب "+(S.turn+1);
+ $("bd").innerHTML=[0,1].map(i=>{const c=S.cards[i];return`<div class="pl"><b>اللاعب ${i+1}</b><div class="sc">${S.sc[i]}</div><div class="tag">البطاقة السرية التي يخمّنها اللاعب ${2-i}</div>
+ <div class="face" onclick="S.hid[${i}]=!S.hid[${i}];render()">${S.hid[i]?'<div class="e">🙈</div><div class="n">اضغط للإظهار</div>':`${vis(c)}<div class="n">${c.a}</div><div class="tag" style="color:#cdb">${c.n}</div>`}</div>
+ <button class="btn" onclick="win(${2-i-1})">✅ اللاعب ${2-i} خمّن صح</button></div>`}).join("");
+ $("rem").textContent="المتبقي بدون تكرار: "+(all().length-S.used.size)}
+function win(w){S.sc[w]++;S.hist.unshift({r:S.round,w:w+1,a:S.cards[1-w].a,t:new Date().toLocaleTimeString("ar")});S.hist=S.hist.slice(0,100);S.round++;save();beep(880);S.cards=[draw(),draw()];S.hid=[true,true];S.turn=0;startT();render()}
+function startT(){stopT();const m=S.set.tm;if(!m){$("tm").textContent="";return}tl=m;$("tm").textContent="⏱ "+tl;tick=setInterval(()=>{tl--;$("tm").textContent="⏱ "+tl;if(tl<=0){beep(220);nextTurn()}},1000)}
+function stopT(){clearInterval(tick);tick=null}
+function manual(){if(!S.cards[0]){if(!S.sel.size){alert("اختر كتالوجًا أولًا");return}S.used=new Set();S.cards=[draw(),draw()]}mt=0;go("man");mark();drawMan()}
+function mark(){$("m1").className="btn s"+(mt?" g":"");$("m2").className="btn s"+(mt?"":" g")}
+function drawMan(){const q=$("ms").value.trim().toLowerCase();const a=all().filter(i=>!q||i.a.includes(q)||i.n.toLowerCase().includes(q));$("mg").innerHTML=a.map((i,k)=>`<div class="it" onclick="pick('${i.c}','${i.n.replace(/'/g,"\\'")}')">${vis(i)}<b>${i.a}</b><small>${i.n}</small></div>`).join("")||'<p class="msg">لا نتائج</p>'}
+function pick(c,n){const it=all().find(i=>i.c==c&&i.n==n);if(!it)return;S.cards[mt]=it;S.hid[mt]=true;S.used.add(n);beep(650);go("play");render();startT()}
+function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+function drawRes(){$("rl").innerHTML=`<p>النقاط الحالية: اللاعب 1 = <b>${S.sc[0]}</b> · اللاعب 2 = <b>${S.sc[1]}</b></p>`+(S.hist.length?`<table><tr><th>الجولة</th><th>الفائز</th><th>البطاقة</th><th>الوقت</th></tr>${S.hist.map(h=>`<tr><td>${h.r}</td><td>اللاعب ${h.w}</td><td>${h.a}</td><td>${h.t}</td></tr>`).join("")}</table>`:'<p class="msg">لا توجد جولات بعد</p>')}
+function vis(x){return x.img?`<img class="im" src="${x.img}" alt="" loading="lazy" onerror="this.outerHTML='<div class=e>🖼️</div>'">`:`<div class="e">${x.e}</div>`}
+async function load(){try{const r=await fetch("/api/catalogs");if(!r.ok)throw 0;const j=await r.json();if(!j.catalogs)throw 0;D=j.catalogs.filter(c=>c.items.length);S.sel=new Set(D.slice(0,1).map(c=>c.id));S.server=1}catch(e){}}
+async function cred(){let h='<p class="msg">كل صورة تُعرض بترخيصها واسم صاحبها كما وردت من Wikimedia Commons.</p>';try{const r=await fetch("/api/credits");const j=await r.json();h+=j.length?"<table><tr><th>العنصر</th><th>المصوّر</th><th>الترخيص</th></tr>"+j.map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(x.by||"—")}</td><td>${x.src?`<a href="${esc(x.src)}" target="_blank" rel="noopener" style="color:var(--ac2)">${esc(x.lic)}</a>`:esc(x.lic)}</td></tr>`).join("")+"</table>":""}catch(e){}$("crd").innerHTML=h}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+theme();go("home");load();
+</script>
+</body>
+</html>

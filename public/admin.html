@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>لوحة تحكم MORS GUESS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0716;--bg2:#1a0f2e;--card:#251540;--tx:#f3ecff;--mu:#a998c9;--ac:#9b5cff;--ac2:#e056ff;--ok:#3ddc97;--bad:#ff6b8b}
+*{box-sizing:border-box}body{margin:0;font-family:'Alexandria',Tahoma,sans-serif;background:radial-gradient(circle at 20% 0,var(--bg2),var(--bg) 60%);color:var(--tx);min-height:100vh}
+main{max-width:1050px;margin:0 auto;padding:16px}h1{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 16px;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));cursor:pointer}.btn.g{background:var(--card);border:1px solid #9b5cff55}.btn.d{background:#5a1a33}.btn:disabled{opacity:.5;cursor:not-allowed}
+.box{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid #9b5cff55;background:#150a2a;color:var(--tx)}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}.st div{background:#150a2a;border-radius:12px;padding:10px;text-align:center}.st b{display:block;font-size:24px;color:var(--ac2)}
+.pb{height:18px;background:#150a2a;border-radius:9px;overflow:hidden;margin:10px 0}.pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .4s}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #9b5cff33;text-align:right;font-size:14px}td input{width:100%;min-width:90px}
+img.t{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#150a2a}.ok{color:var(--ok)}.bad{color:var(--bad)}.mu{color:var(--mu);font-size:13px}.wrap{overflow-x:auto}
+#toast{position:fixed;bottom:20px;left:20px;background:#3a1d6e;padding:12px 18px;border-radius:12px;display:none;z-index:9}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between"><h1>لوحة التحكم</h1><div class="row"><a class="btn g" href="/" style="text-decoration:none">اللعبة</a><button class="btn g" id="lo" onclick="logout()" style="display:none">خروج</button></div></div>
+<div class="box" id="login" style="display:none"><h3>تسجيل الدخول</h3><div class="row"><input type="password" id="pw" placeholder="كلمة المرور" onkeydown="if(event.key=='Enter')login()"><button class="btn" onclick="login()">دخول</button></div></div>
+<div id="app" style="display:none">
+<div class="box"><div class="st" id="st"></div></div>
+<div class="box"><h3>استيراد الصور من Wikidata / Commons</h3><p class="mu">تُقبل فقط الصور بتراخيص CC0 وPublic Domain وCC BY وCC BY-SA، وتُحفظ على الخادم مع اسم المصوّر والترخيص. العنصر لا يظهر في اللعبة إلا بعد نجاح صورته. راجع الصور بعد الاستيراد للتأكد من مطابقتها للأسماء.</p>
+<div class="row"><button class="btn" id="bi" onclick="startImp(false)">استيراد جميع الصور</button><button class="btn g" id="br" onclick="startImp(true)">إعادة محاولة الفاشلة</button><button class="btn g" onclick="check()">فحص الصور المعطلة</button></div>
+<div class="pb"><i id="pf"></i></div><div id="pt" class="mu">لم يبدأ الاستيراد</div></div>
+<div class="box"><h3>الكتالوجات</h3><div class="row"><input id="cid" placeholder="المعرّف (إنجليزي)" size="12"><input id="cn" placeholder="الاسم" size="14"><input id="cl" placeholder="نص زر التغيير" size="14"><input id="ce" placeholder="رمز 🎯" size="4"><input id="cp" placeholder="P18" size="5" title="خاصية Wikidata: P18 صورة، P41 علم"><button class="btn" onclick="addCat()">حفظ كتالوج</button></div>
+<div class="row" id="cl2" style="margin-top:10px"></div></div>
+<div class="box"><h3>العناصر</h3><div class="row"><select id="fc" onchange="draw()"></select><input id="fs" placeholder="بحث..." oninput="draw()"><span class="mu" id="fn"></span></div>
+<div class="row" style="margin:10px 0"><label class="btn g">رفع جماعي (ملفات)<input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" style="display:none" onchange="bulk(this)"></label><label class="btn g">رفع جماعي (مجلد كامل)<input type="file" webkitdirectory multiple style="display:none" onchange="bulk(this)"></label><button class="btn" onclick="startImp(false,true)">جلب صور الشخصيات من ويكيبيديا</button><button class="btn g" onclick="apprAll()">اعتماد كل ما في هذا الكتالوج</button><span class="mu" id="bt">اسم الصورة يطابق اسم الملف المتوقع للعنصر (مثل iron-man.webp) أو اسمه الإنجليزي</span></div>
+<div class="row" style="margin:10px 0"><input id="na" placeholder="الاسم العربي"><input id="nn" placeholder="English name (للبحث في Wikidata)"><input id="nq" placeholder="Q-id اختياري" size="10"><button class="btn" onclick="addItem()">إضافة عنصر</button></div>
+<div class="wrap"><table><thead><tr><th>صورة</th><th>عربي</th><th>English</th><th>الحالة</th><th>رفع يدوي</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>
+</div></main><div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DB={catalogs:[],items:[]},tm=null;
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+async function api(u,m,b){const r=await fetch(u,{method:m||'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch(e){}
+ if(r.status==401&&u.indexOf('login')<0){show(false)}if(!r.ok)throw new Error(j.error||'خطأ '+r.status);return j}
+function show(on){$('login').style.display=on?'none':'block';$('app').style.display=on?'block':'none';$('lo').style.display=on?'':'none'}
+async function login(){try{await api('/api/admin/login','POST',{password:$('pw').value});$('pw').value='';show(true);load()}catch(e){toast(e.message)}}
+async function logout(){await api('/api/admin/logout','POST',{});show(false)}
+async function load(){try{const d=await api('/api/admin/data');DB=d;stats(d.stats);cats();draw();prog(d.imp)}catch(e){toast(e.message)}}
+function stats(s){$('st').innerHTML=[['الكتالوجات',s.catalogs],['العناصر',s.items],['بصور سليمة',s.ok],['بانتظار الاستيراد',s.pending],['بانتظار مراجعتك',s.review],['فاشلة',s.failed],['صور معطلة',s.broken]].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}
+function cats(){const v=$('fc').value;$('fc').innerHTML=DB.catalogs.map(c=>`<option value="${esc(c.id)}">${esc(c.e)} ${esc(c.n)}</option>`).join('');if(v)$('fc').value=v;
+ $('cl2').innerHTML=DB.catalogs.map(c=>`<span class="box" style="margin:0;padding:8px 12px">${esc(c.e)} ${esc(c.n)} <span class="mu">(${DB.items.filter(i=>i.c==c.id&&i.status=='ok').length}/${DB.items.filter(i=>i.c==c.id).length})</span> <button class="btn d" onclick="delCat('${esc(c.id)}')">حذف</button></span>`).join('')}
+function draw(){const c=$('fc').value,q=$('fs').value.trim().toLowerCase();const a=DB.items.filter(i=>i.c==c&&(!q||i.a.includes(q)||i.n.toLowerCase().includes(q)));$('fn').textContent=a.length+' عنصر';
+ $('tb').innerHTML=a.slice(0,300).map(i=>`<tr><td>${i.img?`<img class="t" src="/img/${esc(i.img)}?${Date.now()%1e6}" alt="" onerror="this.style.opacity=.2">`:'—'}</td>
+ <td><input id="a_${i.id}" value="${esc(i.a)}">${i.w?`<div class="mu">${esc(i.w)}</div>`:''}</td><td><input id="n_${i.id}" value="${esc(i.n)}"></td>
+ <td class="${i.status=='ok'?'ok':i.status=='failed'?'bad':i.status=='review'?'ok':'mu'}">${i.status=='ok'?'جاهزة':i.status=='review'?'<b>راجع الصورة: هل هي هذه الشخصية؟</b><div class="row"><button class="btn" onclick="appr(\''+i.id+'\',0)">✔ اعتماد</button><button class="btn d" onclick="appr(\''+i.id+'\',1)">✖ رفض</button></div>':i.status=='failed'?'فشل: '+esc(i.err):(DB.catalogs.find(c=>c.id==i.c)||{}).manual?'بانتظار رفع صورة':'بانتظار الاستيراد'}${i.credit?`<div class="mu">${esc(i.credit.lic)}${i.credit.by?' · '+esc(i.credit.by):''}</div>`:''}</td>
+ <td><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" onchange="up('${i.id}',this)"></td>
+ <td class="row"><button class="btn g" onclick="saveItem('${i.id}','${esc(i.c)}')">حفظ</button><button class="btn d" onclick="delItem('${i.id}')">حذف</button></td></tr>`).join('')}
+async function addCat(){try{await api('/api/admin/catalog','POST',{id:$('cid').value,n:$('cn').value,l:$('cl').value,e:$('ce').value,prop:$('cp').value||'P18'});toast('تم الحفظ');load()}catch(e){toast(e.message)}}
+async function delCat(id){if(!confirm('حذف الكتالوج وكل عناصره وصوره؟'))return;try{await api('/api/admin/catalog?id='+encodeURIComponent(id),'DELETE',{});load()}catch(e){toast(e.message)}}
+async function addItem(){try{await api('/api/admin/item','POST',{c:$('fc').value,a:$('na').value,n:$('nn').value,qid:$('nq').value});$('na').value=$('nn').value=$('nq').value='';toast('تمت الإضافة (بانتظار الاستيراد)');load()}catch(e){toast(e.message)}}
+async function saveItem(id,c){try{await api('/api/admin/item','POST',{id,c,a:$('a_'+id).value,n:$('n_'+id).value});toast('تم الحفظ');load()}catch(e){toast(e.message)}}
+async function delItem(id){if(!confirm('حذف العنصر وصورته؟'))return;try{await api('/api/admin/item?id='+id,'DELETE',{});load()}catch(e){toast(e.message)}}
+function up(id,inp){const f=inp.files[0];if(!f)return;if(f.size>8e6){toast('الحد الأقصى 8MB');return}const r=new FileReader();r.onload=async()=>{try{await api('/api/admin/upload','POST',{id,data:String(r.result).split(',')[1],credit:'رفع يدوي'});toast('تم رفع الصورة');load()}catch(e){toast(e.message)}};r.readAsDataURL(f)}
+async function bulk(inp){const fs=[...inp.files].filter(f=>/\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));inp.value='';const items=DB.items.filter(i=>i.c==$('fc').value);
+ const sl=s=>String(s).toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');let ok=0,bad=[];
+ for(let k=0;k<fs.length;k++){const f=fs[k],b=sl(f.name),it=items.find(i=>(i.slug&&i.slug==b)||sl(i.n)==b||i.id==b);if(!it){bad.push(f.name);continue}
+  $('bt').textContent='رفع '+(k+1)+'/'+fs.length;
+  try{const d=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});await api('/api/admin/upload','POST',{id:it.id,data:d,credit:'رفع يدوي'});ok++}catch(e){bad.push(f.name+' ('+e.message+')')}}
+ $('bt').textContent='تم رفع '+ok+' صورة'+(bad.length?' · لم تُطابق أو فشلت '+bad.length+': '+bad.slice(0,8).join('، '):'');load()}
+async function appr(id,rej){try{await api('/api/admin/approve','POST',{id,reject:!!rej});load()}catch(e){toast(e.message)}}
+async function apprAll(){if(!confirm('اعتماد كل الصور المنتظرة في هذا الكتالوج؟ تأكد أنك راجعتها.'))return;try{const r=await api('/api/admin/approve','POST',{all:true,c:$('fc').value});toast('تم اعتماد '+r.n);load()}catch(e){toast(e.message)}}
+async function startImp(retry,wiki){try{await api('/api/admin/import','POST',{retry,wiki:!!wiki});poll()}catch(e){toast(e.message)}}
+async function check(){try{const r=await api('/api/admin/check','POST',{});toast('صور معطلة تم اكتشافها: '+r.broken);load()}catch(e){toast(e.message)}}
+function prog(p){const pc=p.total?Math.round(p.done/p.total*100):0;$('pf').style.width=pc+'%';$('bi').disabled=$('br').disabled=p.running;
+ $('pt').textContent=p.total?`تم تحميل ${p.ok} · فشل ${p.failed} · المتبقي ${p.total-p.done} من ${p.total}${p.running?' · جارٍ: '+p.current:' · انتهى'}`:'لا توجد عناصر بانتظار الاستيراد'}
+async function poll(){clearTimeout(tm);try{const p=await api('/api/admin/import');prog(p);if(p.running){tm=setTimeout(poll,1500)}else load()}catch(e){}}
+api('/api/admin/me').then(r=>{show(r.ok);if(r.ok){load();poll()}}).catch(()=>show(false));
+</script></body></html>
